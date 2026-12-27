@@ -299,6 +299,7 @@ private fun HomeScreen(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var obhod by remember { mutableStateOf(SinokStore.obhod(context)) }
+    var showLogs by remember { mutableStateOf(false) }
     val running by TunnelManager.running.collectAsStateWithLifecycle()
     val isConnecting by TunnelManager.isConnecting.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -452,6 +453,46 @@ private fun HomeScreen(
         }
 
         Spacer(Modifier.height(16.dp))
+        TextButton(onClick = { showLogs = !showLogs }) {
+            Text(
+                if (showLogs) "Скрыть логи" else "Логи",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (showLogs) {
+            val logs by TunnelManager.logs.collectAsStateWithLifecycle()
+            val fatal by TunnelManager.lastFatalError.collectAsStateWithLifecycle()
+            val statsText by TunnelManager.stats.collectAsStateWithLifecycle()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFF0E0E0E))
+                    .padding(12.dp),
+            ) {
+                if (!fatal.isNullOrBlank()) {
+                    Text(
+                        "ОШИБКА: $fatal",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+                Text(
+                    "stats: $statsText",
+                    color = Color(0xFF9E9E9E),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Spacer(Modifier.height(6.dp))
+                logs.takeLast(40).forEach { entry ->
+                    Text(
+                        entry.message,
+                        color = if (entry.isError) Color(0xFFFF6B6B) else Color(0xFFB0B0B0),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
         TextButton(onClick = onLogout) {
             Text("Сменить ключ", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
