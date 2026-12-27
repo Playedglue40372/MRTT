@@ -612,7 +612,7 @@ class SettingsStore(context: Context) {
         }
     }
 
-    val themeMode: Flow<String> = dataStore.data.map { it[THEME_MODE] ?: "system" }
+    val themeMode: Flow<String> = dataStore.data.map { it[THEME_MODE] ?: "dark" }
     val isDynamicColor: Flow<Boolean> = dataStore.data.map { it[IS_DYNAMIC_COLOR] ?: false }
     val themePalette: Flow<String> = dataStore.data.map { it[THEME_PALETTE] ?: "mrtt" }
 

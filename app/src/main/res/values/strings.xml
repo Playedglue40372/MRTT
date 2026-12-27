@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MRTT</string>
-    <string name="tunnel_name">MRTT Туннель</string>
+    <string name="app_name">SinokVPN</string>
+    <string name="tunnel_name">SinokVPN</string>
     <string name="shortcut_start_short">Подключить</string>
     <string name="shortcut_start_long">Подключить MRTT</string>
     <string name="shortcut_stop_short">Отключить</string>
