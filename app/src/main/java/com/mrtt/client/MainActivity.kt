@@ -210,15 +210,7 @@ class MainActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
 
             MRTTTheme(themeMode = themeMode, dynamicColor = isDynamicColor, themePalette = themePalette) {
-                MainScreen(
-                    settingsStore = settingsStore,
-                    themeMode = themeMode,
-                    onThemeChange = { mode ->
-                        scope.launch {
-                            settingsStore.saveThemeMode(mode)
-                        }
-                    },
-                )
+                SinokRoot()
             }
         }
     }
