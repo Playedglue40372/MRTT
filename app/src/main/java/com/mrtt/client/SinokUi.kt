@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -414,6 +415,7 @@ private fun HomeScreen(
                             val store = ProfilesStore(context)
                             store.saveProfile(profile)
                             store.applyProfile(context, profile.id)
+                            runCatching { SettingsStore(context).saveDetailedLogs(true) }
                             MainActivity.currentActivity?.prepareVpnThen {
                                 TunnelControl.startFromSavedSettings(context)
                             }
@@ -449,6 +451,83 @@ private fun HomeScreen(
             if (error != null) {
                 Spacer(Modifier.height(8.dp))
                 Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+
+            Spacer(Modifier.height(10.dp))
+            val diag by TunnelManager.diagnostics.collectAsStateWithLifecycle()
+            OutlinedButton(
+                onClick = {
+                    val started = TunnelManager.requestDiagnostics()
+                    Toast.makeText(
+                        context,
+                        if (started) "Проверка запущена" else "Проверка начнётся при следующем подключении",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                },
+                enabled = running || diag.requested,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text("Проверить соединение", fontWeight = FontWeight.Bold)
+            }
+
+
+            if (!diag.isEmpty) {
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF0E0E0E))
+                        .padding(12.dp),
+                ) {
+                    Text(
+                        if (diag.running) "Проверка…" else "Проверка соединения",
+                        color = Color(0xFFFFFFFF),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    diag.steps.forEach { step ->
+                        val mark = when (step.state) {
+                            DiagStepState.OK -> "✓"
+                            DiagStepState.FAIL -> "✗"
+                            DiagStepState.WARN -> "!"
+                            DiagStepState.RUNNING -> "…"
+                            DiagStepState.SKIP -> "–"
+                        }
+                        val color = when (step.state) {
+                            DiagStepState.OK -> Color(0xFF66BB6A)
+                            DiagStepState.FAIL -> Color(0xFFFF6B6B)
+                            DiagStepState.WARN -> Color(0xFFFFB74D)
+                            else -> Color(0xFFB0B0B0)
+                        }
+                        Text(
+                            "$mark ${step.title}: ${step.text}",
+                            color = color,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    diag.verdict?.let { v ->
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "ИТОГ: ${v.title} — ${v.text}",
+                            color = when (v.severity) {
+                                DiagSeverity.OK -> Color(0xFF66BB6A)
+                                DiagSeverity.WARN -> Color(0xFFFFB74D)
+                                DiagSeverity.ERROR -> Color(0xFFFF6B6B)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        v.actions.forEach { a ->
+                            Text("• $a", color = Color(0xFFB0B0B0), style = MaterialTheme.typography.bodySmall)
+                        }
+                        v.facts.forEach { (k, value) ->
+                            Text("$k = $value", color = Color(0xFF9E9E9E), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
             }
         }
 
